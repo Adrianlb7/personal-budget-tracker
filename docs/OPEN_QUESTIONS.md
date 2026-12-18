@@ -2,7 +2,13 @@
 
 ## Messaging
 
-- After the Mac expense pilot, is there an eligible official WhatsApp route for a personal app? If so, which balance or report details should be allowed in replies? WhatsApp remains deferred.
+- The Twilio WhatsApp Sandbox is selected for a development pilot. Confirm
+  eligibility for a permanent official sender for this personal-use app and
+  configure a stable HTTPS address before production messaging. The current
+  pilot accepts only the configured owner's phone number.
+- The local multilingual Whisper and Opus pipeline passed generated audio checks.
+  Verify live phone recordings and spoken review codes through the owner's
+  Sandbox, and decide the provider-side media retention policy for permanent use.
 
 ## Database Setup
 

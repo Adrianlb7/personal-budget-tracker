@@ -9,6 +9,9 @@
     "start": "next start",
     "orba:pair": "node --import tsx scripts/orba-pair.ts",
     "orba:mcp": "node --import tsx scripts/orba-mcp.ts",
+    "orba:whatsapp": "node --import tsx scripts/orba-whatsapp.ts",
+    "orba:whatsapp:check": "node --import tsx scripts/orba-whatsapp-check.ts",
+    "orba:whatsapp:voice-check": "node --import tsx scripts/orba-whatsapp-voice-check.ts",
     "lint": "eslint .",
     "format": "prettier --write src e2e scripts *.json *.ts *.mjs",
     "format:check": "prettier --check src e2e scripts *.json *.ts *.mjs",
@@ -56,6 +59,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.23.16",
+    "twilio": "^6.4.1",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
   }

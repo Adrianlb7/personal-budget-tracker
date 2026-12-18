@@ -166,3 +166,41 @@ authentication data, owner identifiers and private image storage paths. The
 MCP server saves a uniquely named local file with mode 0600 and returns the
 file path and counts. The file contains personal financial data.
 
+## WhatsApp development bridge
+
+The local webhook verifies Twilio's request signature against its configured
+public HTTPS URL, then checks the exact account SID, Sandbox sender and owner's
+number. Only authenticated owner messages enter the private SQLite queue.
+Provider message IDs are unique; the queue serializes processing and preserves
+pending reviews and outbound replies across a restart. The connection key is
+still read only by the existing local MCP server. The WhatsApp provider
+configuration is in a Git-ignored local file with mode 0600.
+
+The bridge requires an ephemeral Codex App Server thread whose startup response
+explicitly confirms `isolatedDynamicTools`. The model can call only the
+allowlisted Orba read, export and preview tools. It has no confirmation or
+cancellation tool. Those operations are performed by the bridge only after the
+authenticated owner replies with the exact generated six-digit code. A replacement draft
+invalidates the previous code. The existing RPC checks the immutable review and
+returns idempotent receipts; the local queue retains the reviewed arguments
+until verification and the queued receipt have been saved together. A failed
+or uncertain confirmation is never automatically replaced by a new draft.
+
+The sandbox is a development environment. It sends owner-requested financial
+responses through Twilio and uses the Codex service for natural language
+interpretation. The bridge requests outgoing content redaction and clears
+finished message content from local state. The owner should use the private
+chat and revoke the Orba grant if the trusted phone, Mac or credentials are
+compromised.
+
+For a signed incoming WhatsApp voice note, the bridge validates the media
+reference against the accepted account and message IDs, then reconstructs the
+Twilio API URL. It follows only the documented secure media CDN redirect and
+does not forward account credentials to the CDN. Downloads and decoded audio
+are bounded. Whisper transcribes locally in a private temporary directory that
+is deleted after processing. Only the text is passed to the conversation, and
+the transcript is stored before it is processed so an interrupted confirmation
+retries using the same words. Spoken confirmations follow the identical code
+and exact review checks as typed confirmations. Twilio retains its own media
+copy according to the provider's storage policy.
+

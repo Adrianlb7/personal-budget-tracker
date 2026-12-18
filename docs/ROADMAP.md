@@ -102,8 +102,10 @@ Save an owner-scoped, private JSON snapshot of the full financial history on the
 
 ## Phase 29: WhatsApp Connection
 
-Evaluate the official WhatsApp integration and authenticate the approved sender.
+Use the official WhatsApp Sandbox with a local, authenticated webhook and a
+conversational connection to the paired Mac's isolated Codex App Server.
 
 ## Phase 30: WhatsApp Orba Control
 
-Connect the reviewed financial tools to WhatsApp with explicit confirmations and retry-safe receipts.
+Connect the reviewed financial tools to WhatsApp with explicit confirmations
+and retry-safe receipts. Extend incoming text requests to transcribed voice notes.
