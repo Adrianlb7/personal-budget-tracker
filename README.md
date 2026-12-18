@@ -129,6 +129,53 @@ Regular expense recording and financial reads have their own permissions.
 All three workflows continue to work with their enabled permissions when the
 Next.js server is stopped.
 
+### Record recurring payments from Codex (Phase 23)
+
+1. Apply [the recurring payment migration](supabase/migrations/20261218020000_recurring_payment_connector.sql) after Phase 22 in the same Supabase project.
+2. Sign in and open [Transactions → Codex](http://localhost:3000/app/codex). On your existing grant, choose **Enable recurring payments**.
+3. Open a fresh Codex CLI session from the trusted Orba checkout.
+
+| Example request | Operation |
+| --- | --- |
+| Record today's gym membership payment from Checking. | Subscription expense |
+| Pay my next laptop installment externally from Checking today. | Installment expense |
+| Record the next laptop installment as a refund from Checking to Savings. | Savings reimbursement |
+
+Codex uses the configured plan amount and presents the recorded transaction,
+payment account or savings destination, due date and resulting installment
+progress for review. Approve the exact preview before saving. Cancellation
+discards the draft and repeated confirmation returns the original receipt.
+The final installment returns a completion message. Use **Disable recurring
+payments** in Orba to revoke that permission independently.
+
+### Manage all financial records from Codex (Phases 24–28)
+
+1. Apply the [financial management migration](supabase/migrations/20261218030000_financial_management_connector.sql) and [financial export migration](supabase/migrations/20261218040000_financial_export_connector.sql) after Phase 23.
+2. Open [Transactions → Codex](http://localhost:3000/app/codex) and enable **Financial management** on the paired Mac. Keep the existing recording and financial read permissions enabled for the complete workflow.
+3. Start a fresh Codex CLI session from the trusted Orba project.
+
+| Example request | Tool |
+| --- | --- |
+| Correct the last lunch transaction to $12.50. | `preview_transaction_change` |
+| Undo my latest laptop payment and restore the installment. | `preview_transaction_change` |
+| Create a USD savings account named Travel with $100. | `preview_account_change` |
+| Archive my old checking account. | `preview_account_change` |
+| Create a $30 monthly gym subscription due on the first. | `preview_recurring_change` |
+| Pause the gym membership. | `preview_recurring_change` |
+| Set this month's USD grocery budget to $400. | `preview_budget_change` |
+| Rename the Shopping expense category to Personal. | `preview_category_change` |
+| Export all my Orba financial data as JSON. | `export_financial_data` |
+
+Review every proposed write, including the original and proposed details and
+any balance effects. `confirm_management` requires a separate confirmation and
+returns an idempotent receipt. A linked payment deletion can undo the latest
+payment with the original due date or remove its transaction while retaining
+the reviewed plan. Archive preserves history, and deletion checks dependencies.
+The export uses financial read access and saves a private JSON file in
+`~/Downloads/Orba`. It returns the filename and record counts. The CLI can also
+set or clear emoji icons; the image crop and upload interface remains in the
+web application. Financial edits preserve existing image choices by default.
+
 ### Verification
 
 ```bash

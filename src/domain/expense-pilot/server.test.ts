@@ -19,7 +19,7 @@ function client() {
   return new Client({ name: "orba-pilot-test", version: "1.0.0" });
 }
 
-it("starts over stdio and advertises the expense, read, income and transfer tools", async () => {
+it("starts over stdio and advertises all Orba finance tools", async () => {
   const session = client();
   try {
     await session.connect(
@@ -31,10 +31,15 @@ it("starts over stdio and advertises the expense, read, income and transfer tool
     const { tools } = await session.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "cancel_expense",
+      "cancel_management",
       "cancel_movement",
+      "cancel_recurring_payment",
       "confirm_expense",
+      "confirm_management",
       "confirm_movement",
+      "confirm_recurring_payment",
       "expense_options",
+      "export_financial_data",
       "get_budget",
       "get_financial_overview",
       "get_financial_report",
@@ -44,9 +49,16 @@ it("starts over stdio and advertises the expense, read, income and transfer tool
       "list_recurring",
       "list_transactions",
       "movement_options",
+      "preview_account_change",
+      "preview_budget_change",
+      "preview_category_change",
       "preview_expense",
       "preview_income",
+      "preview_recurring_change",
+      "preview_recurring_payment",
+      "preview_transaction_change",
       "preview_transfer",
+      "recurring_payment_options",
     ]);
     const readTools = tools.filter(
       (t) => t.name.startsWith("list_") || t.name.startsWith("get_"),
@@ -68,6 +80,20 @@ it("starts over stdio and advertises the expense, read, income and transfer tool
     });
     expect(
       tools.find((t) => t.name === "confirm_movement")?.annotations,
+    ).toMatchObject({
+      idempotentHint: true,
+      readOnlyHint: false,
+      destructiveHint: true,
+    });
+    expect(
+      tools.find((t) => t.name === "confirm_recurring_payment")?.annotations,
+    ).toMatchObject({
+      idempotentHint: true,
+      readOnlyHint: false,
+      destructiveHint: true,
+    });
+    expect(
+      tools.find((t) => t.name === "confirm_management")?.annotations,
     ).toMatchObject({
       idempotentHint: true,
       readOnlyHint: false,

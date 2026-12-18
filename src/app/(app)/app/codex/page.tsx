@@ -13,22 +13,40 @@ const permissionSchema = z.object({ enabled: z.boolean() });
 export default async function CodexPage() {
   await requireUser();
   const supabase = await createClient();
-  const [connection, financialRead, incomeTransfers] = await Promise.all([
+  const [
+    connection,
+    financialRead,
+    incomeTransfers,
+    recurringPayments,
+    financialManagement,
+  ] = await Promise.all([
     supabase.rpc("manage_expense_connector", {
       p_action: "status",
       p_fingerprint: null,
     }),
     supabase.rpc("manage_financial_read_access", { p_enabled: null }),
     supabase.rpc("manage_income_transfer_access", { p_enabled: null }),
+    supabase.rpc("manage_recurring_payment_access", { p_enabled: null }),
+    supabase.rpc("manage_financial_management_access", { p_enabled: null }),
   ]);
   const status = statusSchema.safeParse(connection.data);
   const readStatus = permissionSchema.safeParse(financialRead.data);
   const movementStatus = permissionSchema.safeParse(incomeTransfers.data);
+  const recurringStatus = permissionSchema.safeParse(recurringPayments.data);
+  const managementStatus = permissionSchema.safeParse(financialManagement.data);
   const readEnabled =
     !financialRead.error && readStatus.success ? readStatus.data.enabled : null;
   const movementsEnabled =
     !incomeTransfers.error && movementStatus.success
       ? movementStatus.data.enabled
+      : null;
+  const recurringEnabled =
+    !recurringPayments.error && recurringStatus.success
+      ? recurringStatus.data.enabled
+      : null;
+  const managementEnabled =
+    !financialManagement.error && managementStatus.success
+      ? managementStatus.data.enabled
       : null;
   const expiryLabel =
     status.success && status.data.expiresAt
@@ -56,8 +74,8 @@ export default async function CodexPage() {
           Codex access
         </h1>
         <p className="mt-2 text-sm leading-6 text-(--muted)">
-          Manage financial reads and reviewed expenses, income and transfers for
-          your paired Mac.
+          Manage financial reads and reviewed financial operations for your
+          paired Mac.
         </p>
         {connection.error || !status.success ? (
           <p className="mt-6 text-sm text-red-700" role="alert">
@@ -67,11 +85,13 @@ export default async function CodexPage() {
           </p>
         ) : (
           <PairingForm
-            key={`${status.data.expiresAt ?? "disconnected"}:${readEnabled}:${movementsEnabled}`}
+            key={`${status.data.expiresAt ?? "disconnected"}:${readEnabled}:${movementsEnabled}:${recurringEnabled}:${managementEnabled}`}
             expiresAt={status.data.expiresAt}
             expiryLabel={expiryLabel}
             readEnabled={readEnabled}
             movementsEnabled={movementsEnabled}
+            recurringEnabled={recurringEnabled}
+            managementEnabled={managementEnabled}
           />
         )}
       </article>

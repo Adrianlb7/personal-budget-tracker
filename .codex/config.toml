@@ -8,10 +8,19 @@ enabled_tools = [
   "list_accounts", "list_transactions", "list_categories", "list_recurring",
   "get_recurring_schedule", "get_budget", "get_financial_overview", "get_financial_report",
   "movement_options", "preview_income", "preview_transfer", "cancel_movement", "confirm_movement",
+  "recurring_payment_options", "preview_recurring_payment", "cancel_recurring_payment", "confirm_recurring_payment",
+  "preview_transaction_change", "preview_account_change", "preview_recurring_change",
+  "preview_budget_change", "preview_category_change", "cancel_management", "confirm_management", "export_financial_data",
 ]
 
 [mcp_servers.orba.tools.confirm_expense]
 approval_mode = "prompt"
 
 [mcp_servers.orba.tools.confirm_movement]
+approval_mode = "prompt"
+
+[mcp_servers.orba.tools.confirm_recurring_payment]
+approval_mode = "prompt"
+
+[mcp_servers.orba.tools.confirm_management]
 approval_mode = "prompt"

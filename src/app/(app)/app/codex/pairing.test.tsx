@@ -27,7 +27,9 @@ describe("Codex access", () => {
     rpc.mockImplementation(async (name) => ({
       data:
         name === "manage_financial_read_access" ||
-        name === "manage_income_transfer_access"
+        name === "manage_income_transfer_access" ||
+        name === "manage_recurring_payment_access" ||
+        name === "manage_financial_management_access"
           ? { enabled: false }
           : { expiresAt: null },
       error: null,
@@ -159,6 +161,87 @@ describe("Codex access", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/app/codex");
     expect(await updateAccess(null, form("disable-movements"))).toBeNull();
     expect(rpc).toHaveBeenLastCalledWith("manage_income_transfer_access", {
+      p_enabled: false,
+    });
+  });
+
+  it("manages recurring access independently and keeps it disabled by default", async () => {
+    rpc.mockResolvedValueOnce({
+      data: { expiresAt: "2099-01-03T00:00:00+00:00" },
+    });
+    render(await CodexPage());
+    expect(
+      screen.getByText(
+        "Disabled. Enable it to record recurring payments in chat.",
+      ),
+    ).toBeVisible();
+    expect(rpc).toHaveBeenCalledWith("manage_recurring_payment_access", {
+      p_enabled: null,
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Enable recurring payments" }));
+    expect(rpc).toHaveBeenLastCalledWith("manage_recurring_payment_access", {
+      p_enabled: true,
+    });
+    expect(rpc).not.toHaveBeenCalledWith("manage_income_transfer_access", {
+      p_enabled: true,
+    });
+    expect(rpc).not.toHaveBeenCalledWith("manage_financial_read_access", {
+      p_enabled: true,
+    });
+    expect(await updateAccess(null, form("disable-recurring"))).toBeNull();
+    expect(rpc).toHaveBeenLastCalledWith("manage_recurring_payment_access", {
+      p_enabled: false,
+    });
+  });
+
+  it("preserves earlier permissions when the recurring migration is unavailable", async () => {
+    rpc.mockResolvedValueOnce({
+      data: { expiresAt: "2099-01-03T00:00:00+00:00" },
+    });
+    rpc.mockResolvedValueOnce({ data: { enabled: true } });
+    rpc.mockResolvedValueOnce({ data: { enabled: true } });
+    rpc.mockResolvedValueOnce({
+      error: { code: "PGRST202", message: "internal details" },
+    });
+    render(await CodexPage());
+    expect(screen.getByText(/Phase 23 Supabase migration/)).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Disable read access" }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Disable income and transfers" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Enable recurring payments" }),
+    ).toBeNull();
+  });
+
+  it("manages financial management independently of the recording scopes", async () => {
+    rpc.mockResolvedValueOnce({
+      data: { expiresAt: "2099-01-03T00:00:00+00:00" },
+    });
+    render(await CodexPage());
+    expect(
+      screen.getByRole("button", { name: "Enable financial management" }),
+    ).toBeVisible();
+    expect(rpc).toHaveBeenCalledWith("manage_financial_management_access", {
+      p_enabled: null,
+    });
+    await userEvent
+      .setup()
+      .click(
+        screen.getByRole("button", { name: "Enable financial management" }),
+      );
+    expect(rpc).toHaveBeenLastCalledWith("manage_financial_management_access", {
+      p_enabled: true,
+    });
+    expect(rpc).not.toHaveBeenCalledWith("manage_recurring_payment_access", {
+      p_enabled: true,
+    });
+    expect(await updateAccess(null, form("disable-management"))).toBeNull();
+    expect(rpc).toHaveBeenLastCalledWith("manage_financial_management_access", {
       p_enabled: false,
     });
   });

@@ -13,9 +13,14 @@ const migrations = [
   "20260904233000_add_installment_payment_methods.sql",
   "20260904234500_fix_recurring_payment_permissions.sql",
   "20260905020000_add_btc_and_clp_usd_transfers.sql",
+  "20260905030000_prevent_negative_account_balances.sql",
   "20260905133000_choose_subscription_payment_account.sql",
   "20260905140000_choose_installment_payment_route.sql",
   "20260905143000_prevent_recurring_overdrafts.sql",
+  "20261118000000_add_account_icons.sql",
+  "20261118010000_fix_account_icon_upload_policy.sql",
+  "20261118020000_add_recurring_icons.sql",
+  "20261118030000_add_transaction_icons.sql",
   "20261217000000_expense_connector.sql",
 ];
 
@@ -76,15 +81,44 @@ export async function createExpenseDatabase() {
     return row.result;
   }
 
+  async function manageRecurringPayments(
+    enabled: boolean | null,
+    owner: string = userId,
+  ) {
+    const [row] = await asUser<{ result: { enabled: boolean } }>(
+      "select public.manage_recurring_payment_access($1) as result",
+      [enabled],
+      owner,
+    );
+    return row.result;
+  }
+
+  async function manageFinancialManagement(
+    enabled: boolean | null,
+    owner: string = userId,
+  ) {
+    const [row] = await asUser<{ result: { enabled: boolean } }>(
+      "select public.manage_financial_management_access($1) as result",
+      [enabled],
+      owner,
+    );
+    return row.result;
+  }
+
   async function callRPC<T>(
     endpoint:
-      "expense_connector" | "read_finances" | "income_transfer_connector",
+      | "expense_connector"
+      | "read_finances"
+      | "income_transfer_connector"
+      | "recurring_payment_connector"
+      | "financial_management_connector"
+      | "export_finances",
     action: string,
     input: unknown,
     rawKey: string,
   ) {
     return db.transaction(async (tx) => {
-      if (endpoint === "read_finances") {
+      if (endpoint === "read_finances" || endpoint === "export_finances") {
         await tx.exec("set transaction read only");
       }
       await tx.exec("set local role anon");
@@ -128,6 +162,30 @@ export async function createExpenseDatabase() {
     return callRPC<T>("income_transfer_connector", action, input, rawKey);
   }
 
+  function recurringPaymentRpc<T = unknown>(
+    action: string,
+    input: unknown = {},
+    rawKey = key,
+  ) {
+    return callRPC<T>("recurring_payment_connector", action, input, rawKey);
+  }
+
+  function managementRpc<T = unknown>(
+    action: string,
+    input: unknown = {},
+    rawKey = key,
+  ) {
+    return callRPC<T>("financial_management_connector", action, input, rawKey);
+  }
+
+  function exportRpc<T = unknown>(
+    action: string,
+    input: unknown = {},
+    rawKey = key,
+  ) {
+    return callRPC<T>("export_finances", action, input, rawKey);
+  }
+
   async function reset() {
     await db.exec("truncate auth.users cascade");
     await db.query("insert into auth.users (id) values ($1)", [userId]);
@@ -156,6 +214,16 @@ export async function createExpenseDatabase() {
           nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
         )::uuid;
       $$;
+      create schema storage;
+      create table storage.buckets (id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+      create table storage.objects (id uuid primary key default gen_random_uuid(),bucket_id text,name text);
+      alter table storage.objects enable row level security;
+      create function storage.foldername(name text) returns text[] language sql immutable as $$
+        select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1];
+      $$;
+      create function storage.extension(name text) returns text language sql immutable as $$
+        select reverse(split_part(reverse(name),'.',1));
+      $$;
     `);
     for (const migration of migrations) {
       await db.exec(await readFile(`supabase/migrations/${migration}`, "utf8"));
@@ -179,6 +247,24 @@ export async function createExpenseDatabase() {
         "utf8",
       ),
     );
+    await db.exec(
+      await readFile(
+        "supabase/migrations/20261218020000_recurring_payment_connector.sql",
+        "utf8",
+      ),
+    );
+    await db.exec(
+      await readFile(
+        "supabase/migrations/20261218030000_financial_management_connector.sql",
+        "utf8",
+      ),
+    );
+    await db.exec(
+      await readFile(
+        "supabase/migrations/20261218040000_financial_export_connector.sql",
+        "utf8",
+      ),
+    );
     return {
       db,
       key,
@@ -189,9 +275,14 @@ export async function createExpenseDatabase() {
       manage,
       manageRead,
       manageMovements,
+      manageRecurringPayments,
+      manageFinancialManagement,
       rpc,
       readRpc,
       movementRpc,
+      recurringPaymentRpc,
+      managementRpc,
+      exportRpc,
       reset,
     };
   } catch (error) {

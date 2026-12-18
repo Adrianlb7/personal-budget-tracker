@@ -19,3 +19,20 @@ grant select, insert, update, delete on public.monthly_budgets to authenticated;
 create policy "Owners manage their budgets" on public.monthly_budgets
   for all to authenticated
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- Match the validation and timestamp triggers observed in the hosted schema.
+create function public.validate_monthly_budget()
+returns trigger language plpgsql set search_path = '' as $$
+declare category_kind text;
+begin
+  select kind into category_kind from public.categories
+    where id = new.category_id and user_id = new.user_id and archived_at is null;
+  if category_kind is null then raise exception 'Active owned category required'; end if;
+  if category_kind <> 'expense' then raise exception 'Budgets require an expense category'; end if;
+  return new;
+end;
+$$;
+create trigger monthly_budgets_validate before insert or update on public.monthly_budgets
+  for each row execute function public.validate_monthly_budget();
+create trigger monthly_budgets_set_updated_at before update on public.monthly_budgets
+  for each row execute function public.set_updated_at();

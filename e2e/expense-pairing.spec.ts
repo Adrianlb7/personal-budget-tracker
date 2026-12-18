@@ -8,7 +8,7 @@ test("pairing requires a signed-in Orba session", async ({ page }) => {
   await expect(page.getByLabel("Public fingerprint")).toHaveCount(0);
 });
 
-test("pairing, financial reads, income and transfer access can be managed independently", async ({
+test("pairing and financial permissions can be managed independently", async ({
   page,
   context,
   baseURL,
@@ -29,9 +29,13 @@ test("pairing, financial reads, income and transfer access can be managed indepe
   const requests: string[] = [];
   const readRequests: (boolean | null)[] = [];
   const movementRequests: (boolean | null)[] = [];
+  const recurringRequests: (boolean | null)[] = [];
+  const managementRequests: (boolean | null)[] = [];
   let expiresAt: string | null = null;
   let readEnabled = false;
   let movementsEnabled = false;
+  let recurringEnabled = false;
+  let managementEnabled = false;
   const mock = createServer(async (req, res) => {
     res.setHeader("Content-Type", "application/json");
     if (
@@ -67,6 +71,24 @@ test("pairing, financial reads, income and transfer access can be managed indepe
       );
       return;
     }
+    if (req.url === "/rest/v1/rpc/manage_recurring_payment_access") {
+      const { p_enabled } = JSON.parse(body);
+      recurringRequests.push(p_enabled);
+      if (p_enabled !== null && expiresAt) recurringEnabled = p_enabled;
+      res.end(
+        JSON.stringify({ enabled: Boolean(expiresAt) && recurringEnabled }),
+      );
+      return;
+    }
+    if (req.url === "/rest/v1/rpc/manage_financial_management_access") {
+      const { p_enabled } = JSON.parse(body);
+      managementRequests.push(p_enabled);
+      if (p_enabled !== null && expiresAt) managementEnabled = p_enabled;
+      res.end(
+        JSON.stringify({ enabled: Boolean(expiresAt) && managementEnabled }),
+      );
+      return;
+    }
     if (req.url !== "/rest/v1/rpc/manage_expense_connector") {
       res.writeHead(404).end();
       return;
@@ -79,6 +101,8 @@ test("pairing, financial reads, income and transfer access can be managed indepe
       expiresAt = null;
       readEnabled = false;
       movementsEnabled = false;
+      recurringEnabled = false;
+      managementEnabled = false;
     }
     res.end(JSON.stringify({ expiresAt }));
   });
@@ -115,6 +139,8 @@ test("pairing, financial reads, income and transfer access can be managed indepe
     expect(requests).toEqual(["status"]);
     expect(readRequests).toEqual([null]);
     expect(movementRequests).toEqual([null]);
+    expect(recurringRequests).toEqual([null]);
+    expect(managementRequests).toEqual([null]);
     const input = page.getByLabel("Public fingerprint");
     await expect(input).toHaveValue("");
     await input.fill(fingerprint);
@@ -155,10 +181,60 @@ test("pairing, financial reads, income and transfer access can be managed indepe
     await expect(disableRead).toBeVisible();
     await enableMovements.click();
     await expect(disableMovements).toBeVisible();
+    const enableRecurring = page.getByRole("button", {
+      name: "Enable recurring payments",
+    });
+    const disableRecurring = page.getByRole("button", {
+      name: "Disable recurring payments",
+    });
+    await expect(enableRecurring).toBeVisible();
+    expect(recurringRequests.filter((enabled) => enabled !== null)).toEqual([]);
+    await enableRecurring.click();
+    await expect(disableRecurring).toBeVisible();
+    await expect(disableRead).toBeVisible();
+    await expect(disableMovements).toBeVisible();
+    await page.reload();
+    await expect(disableRecurring).toBeVisible();
+    await disableRecurring.click();
+    await expect(enableRecurring).toBeVisible();
+    await expect(disableMovements).toBeVisible();
+    await enableRecurring.click();
+    await expect(disableRecurring).toBeVisible();
+    const enableManagement = page.getByRole("button", {
+      name: "Enable financial management",
+    });
+    const disableManagement = page.getByRole("button", {
+      name: "Disable financial management",
+    });
+    await expect(enableManagement).toBeVisible();
+    expect(managementRequests.filter((enabled) => enabled !== null)).toEqual(
+      [],
+    );
+    await enableManagement.click();
+    await expect(disableManagement).toBeVisible();
+    await page.reload();
+    await expect(disableManagement).toBeVisible();
+    await disableManagement.click();
+    await expect(enableManagement).toBeVisible();
+    await expect(disableRecurring).toBeVisible();
+    await enableManagement.click();
+    await expect(disableManagement).toBeVisible();
     await page.getByRole("button", { name: "Revoke access" }).click();
     await expect(input).toHaveValue("");
     await expect(disableRead).toHaveCount(0);
     await expect(disableMovements).toHaveCount(0);
+    await expect(disableRecurring).toHaveCount(0);
+    await expect(disableManagement).toHaveCount(0);
+    expect(managementRequests.filter((enabled) => enabled !== null)).toEqual([
+      true,
+      false,
+      true,
+    ]);
+    expect(recurringRequests.filter((enabled) => enabled !== null)).toEqual([
+      true,
+      false,
+      true,
+    ]);
     expect(movementRequests.filter((enabled) => enabled !== null)).toEqual([
       true,
       false,

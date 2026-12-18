@@ -8,11 +8,15 @@ export function PairingForm({
   expiryLabel,
   readEnabled,
   movementsEnabled,
+  recurringEnabled,
+  managementEnabled,
 }: {
   expiresAt: string | null;
   expiryLabel: string;
   readEnabled: boolean | null;
   movementsEnabled: boolean | null;
+  recurringEnabled: boolean | null;
+  managementEnabled: boolean | null;
 }) {
   const [error, action, pending] = useActionState(updateAccess, null);
 
@@ -79,6 +83,66 @@ export function PairingForm({
                 {movementsEnabled
                   ? "Disable income and transfers"
                   : "Enable income and transfers"}
+              </button>
+            )}
+          </div>
+          <div className="space-y-3 rounded-2xl border bg-(--surface-soft) p-4">
+            <div>
+              <h3 className="text-sm font-semibold">Recurring payments</h3>
+              <p
+                className="mt-1 text-sm leading-5 text-(--muted)"
+                role="status"
+              >
+                {recurringEnabled === null
+                  ? "Recurring payment access is unavailable. Check the Phase 23 Supabase migration."
+                  : recurringEnabled
+                    ? "Enabled. Codex can record recurring payments you confirm."
+                    : "Disabled. Enable it to record recurring payments in chat."}
+              </p>
+            </div>
+            {recurringEnabled !== null && (
+              <button
+                className="w-full rounded-xl border bg-(--surface) px-3 py-2.5 text-sm font-medium disabled:opacity-50"
+                disabled={pending}
+                name="intent"
+                value={
+                  recurringEnabled ? "disable-recurring" : "enable-recurring"
+                }
+                type="submit"
+              >
+                {recurringEnabled
+                  ? "Disable recurring payments"
+                  : "Enable recurring payments"}
+              </button>
+            )}
+          </div>
+          <div className="space-y-3 rounded-2xl border bg-(--surface-soft) p-4">
+            <div>
+              <h3 className="text-sm font-semibold">Financial management</h3>
+              <p
+                className="mt-1 text-sm leading-5 text-(--muted)"
+                role="status"
+              >
+                {managementEnabled === null
+                  ? "Financial management is unavailable. Check the Phase 24–27 Supabase migration."
+                  : managementEnabled
+                    ? "Enabled. Codex can edit and delete financial records you confirm."
+                    : "Disabled. Enable reviewed account, transaction, commitment, budget and category changes."}
+              </p>
+            </div>
+            {managementEnabled !== null && (
+              <button
+                className="w-full rounded-xl border bg-(--surface) px-3 py-2.5 text-sm font-medium disabled:opacity-50"
+                disabled={pending}
+                name="intent"
+                value={
+                  managementEnabled ? "disable-management" : "enable-management"
+                }
+                type="submit"
+              >
+                {managementEnabled
+                  ? "Disable financial management"
+                  : "Enable financial management"}
               </button>
             )}
           </div>

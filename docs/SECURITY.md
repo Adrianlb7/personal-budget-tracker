@@ -118,3 +118,51 @@ stores just one pending financial preview across expense, income, and transfer
 operations for each grant. The new tools can resolve account names and
 currencies without granting general financial reads.
 
+## Codex recurring payment access
+
+Phase 23 adds a separate owner-managed permission to the existing grant,
+disabled by default. Its private draft table uses RLS with no client table
+grants. Revocation removes payment draft and receipt snapshots, and disabling
+the permission discards pending payment previews. All three financial draft
+tables share the same grant lock and replacement behavior.
+
+The `recurring_payment_connector` RPC verifies the paired key and permission,
+derives the owner, and resolves payable commitments and active USD accounts
+using explicit owner filters. Confirmation checks the exact stored review and
+the plan version. It locks the commitment before locking the affected accounts
+in ID order, including when a payment is a savings reimbursement. Only an
+external payment can create an expense; a reimbursement creates two equal
+USD transfer lines without a category. The transaction carries the existing
+recurring linkage and the commitment advances in the same database transaction.
+Any balance or plan verification failure rolls back the entire payment.
+
+The trusted workspace prompts for approval on `confirm_recurring_payment`.
+The database validates the stored review and exact retry receipt. Chat approval
+is performed in Codex, so possession of an enabled paired key is sensitive.
+Keep the key in Keychain, and revoke the grant if the paired key is compromised.
+
+## Codex financial management and export
+
+Phases 24–27 add a separate authenticated-owner permission that defaults to
+disabled. The same private grant lock coordinates management previews with the
+three recording connectors. All private draft and helper access is revoked
+from client roles, with fixed public RPC wrappers. Review snapshots are stored
+privately. The connector accepts only the supported operations and fields,
+derives ownership from the paired key and checks the exact reviewed data and
+deadline again before any mutation.
+
+Transaction corrections lock the existing journal and affected accounts,
+calculate and verify exact balance effects in PostgreSQL, and preserve the
+transaction type and recurring linkage. A reviewed latest-payment undo restores
+the plan's due date and progress with the ledger correction. Account and
+category deletion checks financial references and maintains foreign-key
+constraints. Any verification failure rolls back all related changes. The
+management receipt allows identical retries, including after deletion.
+
+Phase 28 exports one consistent owner-filtered database snapshot using the
+existing financial read permission. The export contains fixed financial
+projections, actual balances and exact decimal strings. It excludes
+authentication data, owner identifiers and private image storage paths. The
+MCP server saves a uniquely named local file with mode 0600 and returns the
+file path and counts. The file contains personal financial data.
+

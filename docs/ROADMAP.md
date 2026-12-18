@@ -75,3 +75,35 @@ Use the paired Mac to read account balances, transaction history, categories, re
 ## Phase 22: Codex Income and Transfers
 
 Record reviewed income, same-currency USD transfers, and CLP-to-USD checking conversions using the paired Mac.
+
+## Phase 23: Codex Recurring Payments
+
+Record reviewed subscription payments, installment expenses and savings reimbursements through the paired Mac, advancing the existing commitment and recording its linked transaction atomically.
+
+## Phase 24: Codex Transaction Corrections
+
+Preview and confirm edits and deletions of income, expenses and transfers, with exact ledger balance effects and safe handling of linked recurring payments.
+
+## Phase 25: Codex Accounts
+
+Create and edit accounts, change opening balances, archive, restore and delete eligible empty accounts.
+
+## Phase 26: Codex Recurring Commitments
+
+Create and edit subscriptions and installment plans, pause, resume and cancel commitments.
+
+## Phase 27: Codex Budgets and Categories
+
+Set and remove monthly budgets, and create, rename, archive, restore or delete unused categories.
+
+## Phase 28: Codex Financial Export
+
+Save an owner-scoped, private JSON snapshot of the full financial history on the paired Mac.
+
+## Phase 29: WhatsApp Connection
+
+Evaluate the official WhatsApp integration and authenticate the approved sender.
+
+## Phase 30: WhatsApp Orba Control
+
+Connect the reviewed financial tools to WhatsApp with explicit confirmations and retry-safe receipts.

@@ -10,10 +10,12 @@
   `monthly_budgets` schema for reproducible database setup. Phase 21 isolated
   tests use a test-only budget table matching the existing application and RLS
   contract. Apply the Phase 21 migration after the real budget schema exists.
-- The checked-in historical insufficient funds migration is also a
-  placeholder. Recover the deployed overdraft protections for reproducible
-  database setup. Phase 22 implements and tests its own source balance check
-  using the existing ledger and account balance view.
+- Phase 24 recovered the deployed outflow balance guard from the hosted schema
+  and now exercises it in the isolated ledger fixtures. The budget fixture
+  also includes the deployed category validation and timestamp triggers.
+- The historical transaction editing migration contains a placeholder. Phase 24
+  supplies owner-scoped corrections for the paired connector with independent
+  ledger and balance checks.
 
 ## Product
 
@@ -36,6 +38,9 @@
 - Can a savings reimbursement plan be paused or edited after installments have started?
 - Resolved in Phase 007: the original purchase is the expense; installment repayments replenish savings through internal transfers and never duplicate spending.
 - Should editing or deleting a transaction linked to an installment also reconcile the plan's completed count? The payment timeline currently flags a mismatch when recorded transactions exceed that count and does not invent dates for unlinked completed installments.
+  Phase 24 supports a reviewed latest-payment undo when the previous due date
+  is known. Older dates must be resolved explicitly; keeping the plan remains
+  an available reviewed choice when correcting its transaction history.
 
 ## Reporting
 
@@ -48,6 +53,10 @@
 - Should appearance preferences eventually sync between devices? Phase 016 keeps the choice local to each browser.
 - Should account emojis use identical Apple artwork on non-Apple devices? Phase 018 uses the device's native emoji font, which displays Apple artwork on iPhone and Mac without downloading third-party emoji images.
 - Should a transaction recorded by paying a recurring commitment inherit the plan's custom icon? Phase 019 keeps payment transactions independent, with their existing transaction-type icon unless one is chosen for the transaction itself.
+- MCP management supports optional emoji changes and preserves custom image
+  references on financial edits. Custom image uploads and cropping use the
+  authenticated web app. Cleanup of detached private Storage objects after an
+  MCP deletion or replacement remains pending.
 
 ## Authentication
 
