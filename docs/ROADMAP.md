@@ -63,3 +63,15 @@ Refine Orba's shared visual language and navigation, and offer locally persisted
 ## Phase 17: Password Recovery
 
 Allow an existing user to request a Supabase recovery email and set a new password from a verified link.
+
+## Phase 20: Codex Expense Pilot
+
+Record a single reviewed expense through an owner-paired local MCP connector.
+
+## Phase 21: Codex Financial Reads
+
+Use the paired Mac to read account balances, transaction history, categories, recurring payments, budgets, dashboard metrics and reports.
+
+## Phase 22: Codex Income and Transfers
+
+Record reviewed income, same-currency USD transfers, and CLP-to-USD checking conversions using the paired Mac.

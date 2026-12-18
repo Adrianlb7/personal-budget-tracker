@@ -7,9 +7,11 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
+    "orba:pair": "node --import tsx scripts/orba-pair.ts",
+    "orba:mcp": "node --import tsx scripts/orba-mcp.ts",
     "lint": "eslint .",
-    "format": "prettier --write src e2e *.json *.ts *.mjs",
-    "format:check": "prettier --check src e2e *.json *.ts *.mjs",
+    "format": "prettier --write src e2e scripts *.json *.ts *.mjs",
+    "format:check": "prettier --check src e2e scripts *.json *.ts *.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -34,6 +36,9 @@
     "zod": "^4.5.2"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/keyring": "^1.2.0",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/jest-dom": "^7.0.1",
@@ -50,6 +55,7 @@
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
   }

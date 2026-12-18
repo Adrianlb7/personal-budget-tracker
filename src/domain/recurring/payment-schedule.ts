@@ -40,8 +40,20 @@ export function nextRecurringDate(
 }
 
 export function recurringPaymentSchedule<T extends RecordedRecurringPayment>(
-  commitment: RecurringCommitment,
+  commitment: Pick<
+    RecurringCommitment,
+    | "amount"
+    | "currency"
+    | "kind"
+    | "installments_completed"
+    | "installment_count"
+    | "next_due_on"
+    | "status"
+    | "ends_on"
+    | "frequency"
+  >,
   payments: readonly T[],
+  upcomingLimit = Infinity,
 ) {
   const recorded = [...payments].sort(
     (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
@@ -58,7 +70,10 @@ export function recurringPaymentSchedule<T extends RecordedRecurringPayment>(
   const earlierCompleted = installment
     ? Math.max(0, completed - recorded.length)
     : 0;
-  const futureCount = installment ? (remaining ?? 0) : 4;
+  const futureCount = Math.min(
+    installment ? (remaining ?? 0) : 4,
+    upcomingLimit,
+  );
   const upcoming: string[] = [];
   let due = commitment.next_due_on;
 

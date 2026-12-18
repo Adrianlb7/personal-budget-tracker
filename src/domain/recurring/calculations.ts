@@ -1,7 +1,12 @@
 import { decimal } from "@/lib/money/decimal";
 import type { RecurringCommitment } from "./types";
 
-export function monthlyCommitmentTotal(items: readonly RecurringCommitment[]) {
+export function monthlyCommitmentTotal(
+  items: readonly Pick<
+    RecurringCommitment,
+    "amount" | "frequency" | "status"
+  >[],
+) {
   return items
     .filter((item) => item.status === "active")
     .reduce((total, item) => {
@@ -15,7 +20,12 @@ export function monthlyCommitmentTotal(items: readonly RecurringCommitment[]) {
     .toFixed();
 }
 
-export function installmentProgress(item: RecurringCommitment) {
+export function installmentProgress(
+  item: Pick<
+    RecurringCommitment,
+    "kind" | "installment_count" | "installments_completed"
+  >,
+) {
   if (item.kind !== "external_installment" || !item.installment_count)
     return null;
   const completed = item.installments_completed ?? 0;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Terminal, Trash2 } from "lucide-react";
 import { ConfirmActionButton } from "@/components/shared/confirm-action-button";
 import { TransactionIcon } from "@/components/transactions/transaction-icon";
 import { deleteTransaction } from "@/domain/transactions/actions";
@@ -58,6 +58,14 @@ export default async function TransactionsPage({
             href="/app/transactions/new?type=transfer"
             label="Transfer"
           />
+          <Link
+            className="inline-flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-medium text-(--muted) hover:bg-(--surface-hover) hover:text-(--foreground)"
+            href="/app/codex"
+            aria-label="Codex access"
+          >
+            <Terminal aria-hidden="true" className="size-4" />
+            Codex
+          </Link>
         </div>
       </div>
 

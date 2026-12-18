@@ -1,13 +1,18 @@
 # Cross-Currency Transfer Design
 
-Phase 005 intentionally enables same-currency transfers first. Cross-currency transfers remain disabled until the product captures enough context to preserve both original values.
+The current app and Phase 22 Codex connector support internal USD-to-USD
+transfers and CLP-to-USD transfers into an active USD checking account.
 
-A future cross-currency transfer should require:
+- Enter the original source amount and, for CLP, the actual bank exchange rate
+  as CLP per USD. PostgreSQL calculates the credited USD amount to six decimal
+  places.
+- The underlying ledger saves the original values on separate outflow and
+  inflow lines. For conversions it also records the manual bank rate and
+  transaction date in the existing FX metadata.
+- Both accounts must belong to the same authenticated owner and remain active.
+  Normal source accounts require the available balance to cover the outflow.
+- Transfers remain internal movement. A separate bank fee, if applicable,
+  is recorded as its own expense.
 
-- A source amount in the source account currency.
-- A destination amount in the destination account currency.
-- The effective exchange rate derived from those two entered amounts.
-- An optional rate source and rate date.
-- Any fee as a separate expense rather than silently reducing either transfer line.
-
-Both amounts must be stored on their respective transaction lines. Reports may convert them later, but must never replace either original amount. Until this flow is implemented, the database and UI reject transfers between accounts with different currencies.
+BTC accounts are holding-only. The supported cross-currency route is CLP to
+USD checking; other currency pairs require additional functionality.

@@ -3,10 +3,23 @@ import type { TransactionDetail } from "@/domain/transactions/types";
 import { decimal } from "@/lib/money/decimal";
 import type { BudgetProgress, MonthlyBudget } from "./types";
 
-export function calculateBudgetProgress(
-  budgets: readonly MonthlyBudget[],
-  transactions: readonly TransactionDetail[],
-): BudgetProgress[] {
+type BudgetInput = Pick<
+  MonthlyBudget,
+  "id" | "amount" | "category_id" | "category_name" | "currency" | "month"
+>;
+type BudgetTransaction = Pick<
+  TransactionDetail,
+  "amount" | "category_id" | "currency" | "date" | "type"
+>;
+type SpendingProgress = Pick<
+  BudgetProgress,
+  "percentUsed" | "remaining" | "spent"
+>;
+
+export function calculateBudgetProgress<T extends BudgetInput>(
+  budgets: readonly T[],
+  transactions: readonly BudgetTransaction[],
+): (T & SpendingProgress)[] {
   return budgets.map((budget) => {
     const spent = transactions
       .filter(
@@ -35,7 +48,7 @@ export function calculateBudgetProgress(
 }
 
 export function calculateBudgetTotals(
-  progress: readonly BudgetProgress[],
+  progress: readonly Pick<BudgetProgress, "amount" | "currency" | "spent">[],
   currency: Currency,
 ) {
   const entries = progress.filter((item) => item.currency === currency);

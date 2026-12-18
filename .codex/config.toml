@@ -1,0 +1,17 @@
+# Trusted Orba workspace only. No financial credentials are stored here.
+[mcp_servers.orba]
+command = "node"
+args = ["--import", "tsx", "scripts/orba-mcp.ts"]
+cwd = "."
+enabled_tools = [
+  "expense_options", "preview_expense", "cancel_expense", "confirm_expense",
+  "list_accounts", "list_transactions", "list_categories", "list_recurring",
+  "get_recurring_schedule", "get_budget", "get_financial_overview", "get_financial_report",
+  "movement_options", "preview_income", "preview_transfer", "cancel_movement", "confirm_movement",
+]
+
+[mcp_servers.orba.tools.confirm_expense]
+approval_mode = "prompt"
+
+[mcp_servers.orba.tools.confirm_movement]
+approval_mode = "prompt"

@@ -111,10 +111,10 @@ function sumType(
     .reduce((sum, item) => sum.plus(item.amount), decimal(0));
 }
 
-function reportStart(
+export function reportStart(
   range: ReportRange,
   today: Date,
-  transactions: readonly ReportTransaction[],
+  transactions: readonly ReportTransaction[] = [],
 ) {
   if (range === "ALL") {
     const earliest = transactions.map((item) => item.date).sort()[0];

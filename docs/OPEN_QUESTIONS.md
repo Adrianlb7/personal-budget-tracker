@@ -1,5 +1,20 @@
 # Open Questions
 
+## Messaging
+
+- After the Mac expense pilot, is there an eligible official WhatsApp route for a personal app? If so, which balance or report details should be allowed in replies? WhatsApp remains deferred.
+
+## Database Setup
+
+- The checked-in Phase 9 budget migration is a placeholder. Recover the deployed
+  `monthly_budgets` schema for reproducible database setup. Phase 21 isolated
+  tests use a test-only budget table matching the existing application and RLS
+  contract. Apply the Phase 21 migration after the real budget schema exists.
+- The checked-in historical insufficient funds migration is also a
+  placeholder. Recover the deployed overdraft protections for reproducible
+  database setup. Phase 22 implements and tests its own source balance check
+  using the existing ledger and account balance view.
+
 ## Product
 
 - Should the first MVP allow manual balance adjustments, or should all corrections be reversal/adjustment transactions?
